@@ -788,7 +788,7 @@ function afLicensePlanFrom(data,claims){
  return '';
 }
 function afLicensePlanLabel(){
- if(AF.license.kind==='trial')return afText('Essai gratuit · 72 heures','Andrana maimaim-poana · 72 ora','Free trial · 72 hours');
+ if(AF.license.kind==='trial')return afText('Essai gratuit · 7 jours','Andrana maimaim-poana · 7 andro','Free trial · 7 days');
  const raw=String(AF.license.plan||'').trim();
  if(!raw)return afText('Non précisée par le serveur','Tsy voalazan’ny mpizara','Not provided by server');
  const value=raw.toLowerCase().replace(/[_-]+/g,' ').trim();
