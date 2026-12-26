@@ -51,7 +51,7 @@ jobs:
           ./gradlew --no-daemon assembleApi29Debug
   release:
     name: Signed Release APK (API 29)
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: debug
     runs-on: ubuntu-latest
     steps:
