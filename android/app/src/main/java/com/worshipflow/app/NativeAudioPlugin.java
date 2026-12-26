@@ -207,6 +207,69 @@ public class NativeAudioPlugin extends Plugin {
 
 
     @PluginMethod
+    public void prepareVideoForPlayback(PluginCall call) {
+        String raw = call.getString("uri");
+        if (raw == null || raw.isEmpty()) {
+            call.reject("Fichier vidéo introuvable.");
+            return;
+        }
+        worker.execute(() -> {
+            java.io.File temp = null;
+            try {
+                Uri source = Uri.parse(raw);
+                java.io.File directory = new java.io.File(getContext().getFilesDir(), "worshipflow-videos");
+                if (!directory.exists() && !directory.mkdirs()) {
+                    throw new java.io.IOException("Impossible de créer le stockage vidéo local.");
+                }
+                String digest;
+                try {
+                    java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+                    byte[] bytes = md.digest(raw.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    StringBuilder hex = new StringBuilder();
+                    for (byte value : bytes) hex.append(String.format(java.util.Locale.ROOT, "%02x", value));
+                    digest = hex.toString();
+                } catch (Exception e) {
+                    throw new java.io.IOException("Impossible d’identifier la vidéo.", e);
+                }
+                String mime = getContext().getContentResolver().getType(source);
+                String extension = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
+                if (extension == null || extension.isEmpty()) extension = "mp4";
+                java.io.File target = new java.io.File(directory, digest + "." + safeFileName(extension));
+                if (!target.isFile() || target.length() == 0) {
+                    temp = new java.io.File(directory, digest + ".tmp");
+                    try (InputStream input = getContext().getContentResolver().openInputStream(source);
+                         OutputStream output = new java.io.FileOutputStream(temp)) {
+                        if (input == null) throw new java.io.IOException("Android n’a pas fourni l’accès au fichier vidéo.");
+                        byte[] buffer = new byte[128 * 1024];
+                        int count;
+                        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                        output.flush();
+                    }
+                    if (!temp.renameTo(target)) {
+                        try (InputStream input = new java.io.FileInputStream(temp);
+                             OutputStream output = new java.io.FileOutputStream(target)) {
+                            byte[] buffer = new byte[128 * 1024];
+                            int count;
+                            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                            output.flush();
+                        }
+                        if (!temp.delete()) temp.deleteOnExit();
+                    }
+                }
+                if (!target.isFile() || target.length() == 0) throw new java.io.IOException("La copie locale de la vidéo est vide.");
+                JSObject out = new JSObject();
+                out.put("path", target.getAbsolutePath());
+                out.put("size", target.length());
+                out.put("mime", mime == null ? "" : mime);
+                call.resolve(out);
+            } catch (Exception e) {
+                if (temp != null && temp.exists()) temp.delete();
+                call.reject("Préparation de la vidéo impossible : " + e.getMessage());
+            }
+        });
+    }
+
+    @PluginMethod
     public void setKeepScreenOn(PluginCall call) {
         boolean enabled = call.getBoolean("enabled", false);
         keepScreen(enabled);
