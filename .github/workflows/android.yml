@@ -114,9 +114,9 @@ jobs:
           test -x "$APKSIGNER" || { echo "::error::apksigner was not found"; exit 1; }
           APK="android/app/build/outputs/apk/api29/release/"*.apk
           "$APKSIGNER" verify --verbose $APK
-          CERT_OUTPUT="$(keytool -printcert -jarfile $APK)"
-          CERT_SHA256="$(printf '%s\n' "$CERT_OUTPUT" | awk -F': ' '/SHA256:/ {gsub(/:/, "", $2); print toupper($2); exit}')"
-          test -n "$CERT_SHA256" || { echo "::error::Unable to extract Release certificate SHA-256 fingerprint"; exit 1; }
+          CERT_OUTPUT="$("$APKSIGNER" verify --print-certs $APK)"
+          CERT_SHA256="$(printf '%s\n' "$CERT_OUTPUT" | awk -F': ' 'tolower($0) ~ /certificate sha-256 digest:/ {print $NF; exit}' | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')"
+          test -n "$CERT_SHA256" || { echo "::error::Unable to extract Release certificate SHA-256 fingerprint from apksigner output"; printf '%s\n' "$CERT_OUTPUT"; exit 1; }
           EXPECTED_CERT_SHA256="19DA9112B320B4E2513A8EE642BE9BCD538A4A51748A3F709B21A84361B4AFE1"
           test "$CERT_SHA256" = "$EXPECTED_CERT_SHA256" || { echo "::error::Release certificate fingerprint mismatch: $CERT_SHA256"; exit 1; }
           echo "Release certificate fingerprint matches the registered AppForge signing key."
