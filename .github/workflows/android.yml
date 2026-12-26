@@ -1,4 +1,4 @@
-name: WorshipFlow Android 5.8.8
+name: WorshipFlow Android 5.9.0
 
 on:
   push:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   debug:
-    name: Debug APKs (API 23 and 29)
+    name: Debug APK (API 29)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -48,20 +48,19 @@ jobs:
           set -euo pipefail
           chmod +x android/gradlew
           cd android
-          ./gradlew --no-daemon assembleApi23Debug assembleApi29Debug
+          ./gradlew --no-daemon assembleApi29Debug
       - name: Upload Debug APKs
         uses: actions/upload-artifact@v4
         with:
-          name: WorshipFlow-5.8.8-debug-api23-api29
+          name: WorshipFlow-5.9.0-debug-api29
           path: |
-            android/app/build/outputs/apk/api23/debug/*.apk
             android/app/build/outputs/apk/api29/debug/*.apk
           if-no-files-found: error
           retention-days: 30
 
   release:
-    name: Signed Release APKs (API 23 and 29)
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    name: Signed Release APK (API 29)
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     needs: debug
     runs-on: ubuntu-latest
     steps:
@@ -112,25 +111,17 @@ jobs:
           chmod +x android/gradlew
           RELEASE_CODE=$((1000 + GITHUB_RUN_NUMBER))
           cd android
-          ./gradlew --no-daemon -PreleaseCode="$RELEASE_CODE" assembleApi23Release assembleApi29Release
+          ./gradlew --no-daemon -PreleaseCode="$RELEASE_CODE" assembleApi29Release
       - name: Verify Release signatures
         run: |
           set -euo pipefail
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$APKSIGNER" || { echo "::error::apksigner was not found"; exit 1; }
-          "$APKSIGNER" verify --verbose android/app/build/outputs/apk/api23/release/*.apk
           "$APKSIGNER" verify --verbose android/app/build/outputs/apk/api29/release/*.apk
-      - name: Upload API 23 Release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: WorshipFlow-5.8.8-release-api23
-          path: android/app/build/outputs/apk/api23/release/*.apk
-          if-no-files-found: error
-          retention-days: 90
       - name: Upload API 29 Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: WorshipFlow-5.8.8-release-api29
+          name: WorshipFlow-5.9.0-release-api29
           path: android/app/build/outputs/apk/api29/release/*.apk
           if-no-files-found: error
           retention-days: 90
