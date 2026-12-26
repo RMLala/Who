@@ -108,7 +108,13 @@ jobs:
           set -euo pipefail
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$APKSIGNER" || { echo "::error::apksigner was not found"; exit 1; }
-          "$APKSIGNER" verify --verbose android/app/build/outputs/apk/api29/release/*.apk
+          APK="android/app/build/outputs/apk/api29/release/"*.apk
+          "$APKSIGNER" verify --verbose $APK
+          CERT_OUTPUT="$("$APKSIGNER" verify --print-certs $APK)"
+          CERT_SHA256="$(printf '%s\\n' "$CERT_OUTPUT" | awk -F': ' '/certificate SHA-256 digest:/ {print $2; exit}' | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          EXPECTED_CERT_SHA256="19DA9112B320B4E2513A8EE642BE9BCD538A4A51748A3F709B21A84361B4AFE1"
+          test "$CERT_SHA256" = "$EXPECTED_CERT_SHA256" || { echo "::error::Release certificate fingerprint mismatch: $CERT_SHA256"; exit 1; }
+          echo "Release certificate fingerprint matches the registered AppForge signing key."
       - name: Upload API 29 Release APK
         uses: actions/upload-artifact@v4
         with:
