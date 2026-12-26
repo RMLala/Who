@@ -343,6 +343,7 @@ public class NativeAudioPlugin extends Plugin {
                     } else {
                         stopVideoProgress();
                         keepScreen(false);
+                        if (videoDialog != null && videoDialog.isShowing()) videoDialog.dismiss();
                         notifyListeners("videoEnded", videoState());
                     }
                 });
