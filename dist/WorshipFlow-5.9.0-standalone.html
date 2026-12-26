@@ -982,7 +982,7 @@ function obX(){set.ob=1;saveSet();OBS=0;closeM()}
 /* Direction */
 let Q=[],I=0,url=null,syn=false,mp=0,wl=null,curSv=null,lp=false,playMode='manual',autoIntro=false,ph='pre',ab=[null,null],abOn=false,abT=0,syn0=[],mst=[],tpo=false,nativeTrack=false,nativeTime=0,nativeDuration=0,nativeListeners=false;
 const WL={before:'tb',during:'td',after:'ta'},WN=['before','during','after'];
-const fm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),lns=g=>g.lyrics.split('\n'),csv=()=>svs.find(x=>x.id==(curSv||osv)),hap=()=>navigator.vibrate&&navigator.vibrate(12);
+const fm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),lns=g=>{const secs=Array.isArray(g.sections)?g.sections:[],arr=Array.isArray(g.arrangement)?g.arrangement:[];if(!secs.length||!arr.length)return g.lyrics.split('\n');const out=[];arr.forEach((id,i)=>{const sec=secs.find(x=>x.id===id);if(!sec)return;out.push(...String(sec.lyrics||'').split('\n'));if(i<arr.length-1)out.push('')});while(out.length&&out[out.length-1]==='')out.pop();return out},csv=()=>svs.find(x=>x.id==(curSv||osv)),hap=()=>navigator.vibrate&&navigator.vibrate(12);
 const swOf=(c,gid,k)=>((c.sw||{})[gid]||{})[k]||'before';
 const chipsRow=(c,gid)=>{const l=insTxt(c,gid).slice(0,3);return l.length?`<div class="chips">${l.map(z=>`<button class="chip on" onclick="scheduleResource(${gid},${z.id})">${esc((z.title||z.ref||z.text).slice(0,24))} · ${t(WL[swOf(c,gid,z.id)])}${swOf(c,gid,z.id)==='during'?' '+fm(resourceAt(c,gid,z.id)):''}</button>`).join('')}</div>`:''};
 function reorder(i,to){if(i==to)return;const s=sv();snap('↕');const [x]=s.ids.splice(i,1);s.ids.splice(to,0,x);put('services',s);render()}
