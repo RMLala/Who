@@ -119,11 +119,13 @@ jobs:
           EXPECTED_CERT_SHA256="19DA9112B320B4E2513A8EE642BE9BCD538A4A51748A3F709B21A84361B4AFE1"
           test "$CERT_SHA256" = "$EXPECTED_CERT_SHA256" || { echo "::error::Release certificate fingerprint mismatch: $CERT_SHA256"; exit 1; }
           echo "Release certificate fingerprint matches the registered AppForge signing key."
-      - name: Upload API 29 Release APK
+      - name: Upload Release package (API 29 APK + standalone HTML)
         uses: actions/upload-artifact@v4
         with:
-          name: WorshipFlow-5.9.0-release-api29
-          path: android/app/build/outputs/apk/api29/release/*.apk
+          name: WorshipFlow-5.9.0-delivery-api29
+          path: |
+            android/app/build/outputs/apk/api29/release/*.apk
+            dist/WorshipFlow-5.9.0-standalone.html
           if-no-files-found: error
           retention-days: 90
       - name: Remove temporary keystore
