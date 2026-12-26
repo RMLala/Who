@@ -1,6 +1,6 @@
 {
   "name": "worshipflow",
-  "version": "5.8.8",
+  "version": "5.9.0",
   "private": true,
   "description": "WorshipFlow : application de préparation et de direction de la louange",
   "scripts": {

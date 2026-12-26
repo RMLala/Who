@@ -204,6 +204,62 @@ public class NativeAudioPlugin extends Plugin {
         }
     }
 
+
+
+    @PluginMethod
+    public void setKeepScreenOn(PluginCall call) {
+        boolean enabled = call.getBoolean("enabled", false);
+        keepScreen(enabled);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void selectVideoFile(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("video/*");
+        intent.putExtra(Intent.EXTRA_LOCAL_ONLY, true);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(call, intent, "videoFileResult");
+    }
+
+    @ActivityCallback
+    private void videoFileResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        JSObject out = new JSObject();
+        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null || result.getData().getData() == null) {
+            out.put("cancelled", true);
+            call.resolve(out);
+            return;
+        }
+        Uri uri = result.getData().getData();
+        try {
+            getContext().getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            String name = "Video";
+            long size = 0;
+            try (Cursor c = getContext().getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME, android.provider.OpenableColumns.SIZE}, null, null, null)) {
+                if (c != null && c.moveToFirst()) {
+                    int n = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                    int z = c.getColumnIndex(android.provider.OpenableColumns.SIZE);
+                    if (n >= 0 && !c.isNull(n)) name = c.getString(n);
+                    if (z >= 0 && !c.isNull(z)) size = c.getLong(z);
+                }
+            }
+            String mime = getContext().getContentResolver().getType(uri);
+            if (mime == null || !mime.toLowerCase(java.util.Locale.ROOT).startsWith("video/")) {
+                call.reject("Sélectionnez un fichier vidéo.");
+                return;
+            }
+            out.put("uri", uri.toString());
+            out.put("name", name);
+            out.put("size", size);
+            out.put("mime", mime);
+            call.resolve(out);
+        } catch (Exception e) {
+            call.reject("Impossible de conserver l’accès au fichier vidéo : " + e.getMessage());
+        }
+    }
+
     @PluginMethod
     public void chooseAudioFolder(PluginCall call) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);

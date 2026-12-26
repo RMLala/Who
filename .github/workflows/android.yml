@@ -1,4 +1,4 @@
-name: WorshipFlow Android 5.8.8
+name: WorshipFlow Android 5.9.0
 
 on:
   push:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   debug:
-    name: Debug APKs (API 23 and 29)
+    name: Debug APK (API 29)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -35,6 +35,10 @@ jobs:
           packages: platform-tools platforms;android-34 build-tools;34.0.0
       - name: Install dependencies
         run: npm ci
+      - name: Report dependency security advisories
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          node -e 'const a=require(process.env.RUNNER_TEMP+"/npm-audit.json");for(const [name,v] of Object.entries(a.vulnerabilities||{}))console.log(JSON.stringify({package:name,severity:v.severity,direct:v.isDirect,range:v.range,fixAvailable:v.fixAvailable}))'
       - name: Run frontend and AppForge tests
         run: npm test
       - name: Install browser for UI checks
@@ -48,20 +52,10 @@ jobs:
           set -euo pipefail
           chmod +x android/gradlew
           cd android
-          ./gradlew --no-daemon assembleApi23Debug assembleApi29Debug
-      - name: Upload Debug APKs
-        uses: actions/upload-artifact@v4
-        with:
-          name: WorshipFlow-5.8.8-debug-api23-api29
-          path: |
-            android/app/build/outputs/apk/api23/debug/*.apk
-            android/app/build/outputs/apk/api29/debug/*.apk
-          if-no-files-found: error
-          retention-days: 30
-
+          ./gradlew --no-daemon assembleApi29Debug
   release:
-    name: Signed Release APKs (API 23 and 29)
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    name: Signed Release APK (API 29)
+    if: github.event_name == 'workflow_dispatch' || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     needs: debug
     runs-on: ubuntu-latest
     steps:
@@ -112,26 +106,26 @@ jobs:
           chmod +x android/gradlew
           RELEASE_CODE=$((1000 + GITHUB_RUN_NUMBER))
           cd android
-          ./gradlew --no-daemon -PreleaseCode="$RELEASE_CODE" assembleApi23Release assembleApi29Release
+          ./gradlew --no-daemon -PreleaseCode="$RELEASE_CODE" assembleApi29Release
       - name: Verify Release signatures
         run: |
           set -euo pipefail
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$APKSIGNER" || { echo "::error::apksigner was not found"; exit 1; }
-          "$APKSIGNER" verify --verbose android/app/build/outputs/apk/api23/release/*.apk
-          "$APKSIGNER" verify --verbose android/app/build/outputs/apk/api29/release/*.apk
-      - name: Upload API 23 Release APK
+          APK="android/app/build/outputs/apk/api29/release/"*.apk
+          "$APKSIGNER" verify --verbose $APK
+          CERT_OUTPUT="$("$APKSIGNER" verify --print-certs $APK)"
+          CERT_SHA256="$(printf '%s\n' "$CERT_OUTPUT" | awk -F': ' '/certificate SHA-256 digest:/ {print $2; exit}' | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          EXPECTED_CERT_SHA256="19DA9112B320B4E2513A8EE642BE9BCD538A4A51748A3F709B21A84361B4AFE1"
+          test "$CERT_SHA256" = "$EXPECTED_CERT_SHA256" || { echo "::error::Release certificate fingerprint mismatch: $CERT_SHA256"; exit 1; }
+          echo "Release certificate fingerprint matches the registered AppForge signing key."
+      - name: Upload Release package (API 29 APK + standalone HTML)
         uses: actions/upload-artifact@v4
         with:
-          name: WorshipFlow-5.8.8-release-api23
-          path: android/app/build/outputs/apk/api23/release/*.apk
-          if-no-files-found: error
-          retention-days: 90
-      - name: Upload API 29 Release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: WorshipFlow-5.8.8-release-api29
-          path: android/app/build/outputs/apk/api29/release/*.apk
+          name: WorshipFlow-5.9.0-delivery-api29
+          path: |
+            android/app/build/outputs/apk/api29/release/*.apk
+            dist/WorshipFlow-5.9.0-standalone.html
           if-no-files-found: error
           retention-days: 90
       - name: Remove temporary keystore
