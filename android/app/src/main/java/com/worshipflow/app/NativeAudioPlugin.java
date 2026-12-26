@@ -205,6 +205,14 @@ public class NativeAudioPlugin extends Plugin {
     }
 
 
+
+    @PluginMethod
+    public void setKeepScreenOn(PluginCall call) {
+        boolean enabled = call.getBoolean("enabled", false);
+        keepScreen(enabled);
+        call.resolve();
+    }
+
     @PluginMethod
     public void selectVideoFile(PluginCall call) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
