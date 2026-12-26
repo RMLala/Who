@@ -1,6 +1,7 @@
 package com.worshipflow.app;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.media.MediaMetadataRetriever;
@@ -19,6 +20,10 @@ import android.provider.DocumentsContract;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.Gravity;
+import android.widget.FrameLayout;
+import android.widget.VideoView;
+import android.widget.MediaController;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 
@@ -59,6 +64,14 @@ public class NativeAudioPlugin extends Plugin {
     private boolean prepared = false;
     private PluginCall pendingPlay;
     private final Map<String, OutputStream> exportStreams = new ConcurrentHashMap<>();
+    // Video playback is deliberately separate from the audio MediaPlayer path.
+    // The selected content:// URI is opened directly by Android's VideoView; no media copy is made.
+    private Dialog videoDialog;
+    private VideoView videoView;
+    private MediaController videoController;
+    private Runnable videoProgressTask;
+    private boolean videoLoopEnabled = false;
+    private PluginCall pendingVideoPlay;
 
     @Override public void load() {
         audioThread.start();
@@ -152,6 +165,7 @@ public class NativeAudioPlugin extends Plugin {
             releasePlayer();
             audioThread.quitSafely();
         });
+        handler.post(() -> releaseVideo(true));
         for (OutputStream stream : exportStreams.values()) { try { stream.close(); } catch (Exception ignored) {} }
         exportStreams.clear();
         worker.shutdownNow();
@@ -258,6 +272,181 @@ public class NativeAudioPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("Impossible de conserver l’accès au fichier vidéo : " + e.getMessage());
         }
+    }
+
+
+    @PluginMethod
+    public void playVideo(PluginCall call) {
+        String raw = call.getString("uri");
+        if (raw == null || raw.trim().isEmpty()) { call.reject("Fichier vidéo introuvable."); return; }
+        handler.post(() -> {
+            releaseVideo(true);
+            pendingVideoPlay = call;
+            try {
+                Activity activity = getActivity();
+                if (activity == null) throw new IllegalStateException("Activité Android indisponible.");
+                Uri uri = Uri.parse(raw);
+                videoDialog = new Dialog(activity);
+                videoDialog.getWindow();
+                FrameLayout container = new FrameLayout(activity);
+                container.setBackgroundColor(android.graphics.Color.BLACK);
+                videoView = new VideoView(activity);
+                container.addView(videoView, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                videoDialog.setContentView(container);
+                videoDialog.setCancelable(true);
+                videoDialog.setOnDismissListener(dialog -> {
+                    stopVideoProgress();
+                    if (videoView != null) {
+                        try { videoView.stopPlayback(); } catch (Exception ignored) {}
+                        videoView = null;
+                    }
+                    videoController = null;
+                    videoDialog = null;
+                    keepScreen(false);
+                    JSObject event = new JSObject();
+                    event.put("reason", "dismissed");
+                    notifyListeners("videoClosed", event);
+                });
+                videoDialog.show();
+                Window window = videoDialog.getWindow();
+                if (window != null) {
+                    window.setBackgroundDrawableResource(android.R.color.black);
+                    int width = activity.getResources().getDisplayMetrics().widthPixels;
+                    int height = Math.max((int)(width * 9f / 16f), (int)(220 * activity.getResources().getDisplayMetrics().density));
+                    window.setLayout(width, height);
+                    window.setGravity(Gravity.CENTER);
+                }
+                videoController = new MediaController(activity);
+                videoController.setAnchorView(videoView);
+                videoView.setMediaController(videoController);
+                videoView.setOnPreparedListener(mp -> {
+                    try {
+                        Integer startAt = call.getInt("startAt", 0);
+                        if (startAt != null && startAt > 0) videoView.seekTo(startAt * 1000);
+                        videoView.start();
+                        keepScreen(true);
+                        startVideoProgress();
+                        pendingVideoPlay = null;
+                        call.resolve(videoState());
+                    } catch (Exception e) {
+                        if (pendingVideoPlay != null) { pendingVideoPlay.reject("Démarrage vidéo impossible : " + e.getMessage()); pendingVideoPlay = null; }
+                        notifyVideoError(e.getMessage());
+                        releaseVideo(true);
+                    }
+                });
+                videoView.setOnCompletionListener(mp -> {
+                    if (videoView == null) return;
+                    if (videoLoopEnabled) {
+                        videoView.seekTo(0);
+                        videoView.start();
+                    } else {
+                        stopVideoProgress();
+                        keepScreen(false);
+                        if (videoDialog != null && videoDialog.isShowing()) videoDialog.dismiss();
+                        notifyListeners("videoEnded", videoState());
+                    }
+                });
+                videoView.setOnErrorListener((mp, what, extra) -> {
+                    String message = "Lecture vidéo impossible (" + what + "/" + extra + ").";
+                    if (pendingVideoPlay != null) { pendingVideoPlay.reject(message); pendingVideoPlay = null; }
+                    notifyVideoError(message);
+                    return true;
+                });
+                videoView.setVideoURI(uri);
+            } catch (Exception e) {
+                if (pendingVideoPlay != null) { pendingVideoPlay.reject("Impossible d’ouvrir cette vidéo : " + e.getMessage()); pendingVideoPlay = null; }
+                notifyVideoError(e.getMessage());
+                releaseVideo(true);
+            }
+        });
+    }
+
+    @PluginMethod public void pauseVideo(PluginCall call) {
+        handler.post(() -> {
+            if (videoView == null) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
+            if (videoView.isPlaying()) videoView.pause();
+            stopVideoProgress(); keepScreen(false); call.resolve(videoState());
+        });
+    }
+
+    @PluginMethod public void resumeVideo(PluginCall call) {
+        handler.post(() -> {
+            if (videoView == null) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
+            videoView.start(); keepScreen(true); startVideoProgress(); call.resolve(videoState());
+        });
+    }
+
+    @PluginMethod public void seekVideoTo(PluginCall call) {
+        handler.post(() -> {
+            if (videoView == null) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
+            Integer seconds = call.getInt("seconds", 0);
+            videoView.seekTo(Math.max(0, seconds == null ? 0 : seconds) * 1000);
+            call.resolve(videoState());
+        });
+    }
+
+    @PluginMethod public void setVideoLoop(PluginCall call) {
+        videoLoopEnabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        call.resolve();
+    }
+
+    @PluginMethod public void stopVideo(PluginCall call) {
+        handler.post(() -> { releaseVideo(true); call.resolve(); });
+    }
+
+    private JSObject videoState() {
+        JSObject state = new JSObject();
+        if (videoView != null) {
+            state.put("time", videoView.getCurrentPosition() / 1000.0);
+            state.put("duration", videoView.getDuration() / 1000.0);
+            state.put("playing", videoView.isPlaying());
+        } else {
+            state.put("time", 0); state.put("duration", 0); state.put("playing", false);
+        }
+        return state;
+    }
+
+    private void startVideoProgress() {
+        stopVideoProgress();
+        videoProgressTask = new Runnable() {
+            @Override public void run() {
+                if (videoView == null) return;
+                try {
+                    JSObject state = videoState();
+                    notifyListeners("videoProgress", state);
+                    if (videoView.isPlaying()) handler.postDelayed(this, 500);
+                } catch (Exception ignored) {}
+            }
+        };
+        handler.post(videoProgressTask);
+    }
+
+    private void stopVideoProgress() {
+        if (videoProgressTask != null) handler.removeCallbacks(videoProgressTask);
+        videoProgressTask = null;
+    }
+
+    private void notifyVideoError(String message) {
+        JSObject event = new JSObject();
+        event.put("message", message == null ? "Erreur de lecture vidéo." : message);
+        notifyListeners("videoError", event);
+    }
+
+    private void releaseVideo(boolean dismiss) {
+        stopVideoProgress();
+        if (pendingVideoPlay != null) { pendingVideoPlay.reject("Lecture vidéo arrêtée."); pendingVideoPlay = null; }
+        VideoView oldView = videoView;
+        Dialog oldDialog = videoDialog;
+        videoView = null;
+        videoController = null;
+        videoDialog = null;
+        if (oldView != null) { try { oldView.stopPlayback(); } catch (Exception ignored) {} }
+        if (dismiss && oldDialog != null && oldDialog.isShowing()) {
+            oldDialog.setOnDismissListener(null);
+            try { oldDialog.dismiss(); } catch (Exception ignored) {}
+        }
+        keepScreen(false);
     }
 
     @PluginMethod
