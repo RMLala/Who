@@ -155,6 +155,100 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .service-picker-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.service-picker-filters #xq{grid-column:1/-1}.source-url-field{display:grid;gap:5px;font-size:.82rem;color:var(--mu);margin:8px 0}.source-url-field input{margin:0;width:100%}.external-import{display:grid;gap:7px;margin-top:12px;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--sf)}.external-import input{width:100%;margin:3px 0}.external-import button{justify-self:start}.external-import small{color:var(--mu);line-height:1.4}@media(max-width:370px){.service-picker-filters{grid-template-columns:1fr}.service-picker-filters #xq{grid-column:1}}
 .pl2 .seek-ten{padding:5px 7px;min-width:46px;min-height:36px;font-size:.75rem;font-weight:750;white-space:nowrap}.pl2 #sk{min-width:36px;flex:1 1 50px}@media(max-width:420px){.pl2{gap:3px}.pl2 .seek-ten{min-width:40px;padding:4px 5px}.pl2 .tmx{font-size:.68rem}}
  .section-panel{margin:12px 0}.section-edit{border:1px solid var(--ln);border-radius:12px;padding:10px;margin:8px 0}.section-edit textarea{width:100%;margin-top:6px}.section-edit input{width:100%}.arrangement-list .row{gap:6px;align-items:center}.video-editor{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln)}.video-editor video{max-width:100%}
+
+/* 5.9.2: compact global alignment, true circular buttons, clean video + lyrics + sync */
+.ib,.ib.sm,.chip,.gt,.ctl .ib,.sbar .ib,.tp .ib,.pl2 .ib,.timer-actions .ib,#playTimer .ib,.acts .ib,.song-row .ib,.song-row.compact .ib,#md .modal-head .ib,.sw,.dgh{min-height:0!important}
+.ic{width:19px;height:19px}
+body{padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom))}
+header{padding:10px 14px 4px;gap:10px}
+header img{width:30px;height:30px;border-radius:9px}
+h1{font-size:.92rem;letter-spacing:.14em}
+h2{font-size:1.2rem;margin:6px 0 8px}
+h3{font-size:.74rem;margin:12px 0 6px}
+#main{padding:4px 12px}
+input,textarea,select{min-height:38px;padding:7px 11px;border-radius:12px;font-size:.92rem}
+button,.btn{min-height:36px;padding:6px 11px;border-radius:12px;font-size:.88rem;gap:6px}
+.ib{width:36px;height:36px}
+.ib.sm{width:32px;height:32px}
+.ib.sm .ic{width:17px;height:17px}
+.big{width:54px;height:54px}
+.bar{gap:6px;margin-bottom:8px}
+.bar input,.bar select{min-height:36px;padding:6px 10px}
+.row,.card{padding:10px 12px;margin:0 0 8px;border-radius:14px;gap:8px}
+.card{padding:12px 13px}
+.num{width:34px;height:34px;border-radius:10px;font-size:.86rem}
+.song-row{gap:7px;padding:8px 10px}
+.song-row .ib{width:34px;height:34px}
+.song-row .ib .ic{width:17px;height:17px}
+.song-info b{font-size:.96rem;line-height:1.2}
+.song-info small{font-size:.76rem}
+.service-summary{padding:10px 12px;gap:5px;border-radius:14px}
+.timer-face b{font-size:24px}
+.timer-actions{gap:6px}
+.timer-actions .ib{width:34px;height:34px;padding:0}
+.timer-actions .ic{width:17px;height:17px}
+.service-song-row{padding:7px 8px;gap:6px;grid-template-columns:18px 30px minmax(0,1fr) auto}
+nav{bottom:calc(8px + env(safe-area-inset-bottom));padding:4px 6px;border-radius:26px}
+nav button{height:46px;padding:2px 4px;gap:2px}
+nav button .ic{width:19px;height:19px}
+nav button small{font-size:.59rem}
+#md .modal-card{padding:14px;border-radius:18px}
+#md .modal-head{top:-14px;margin:-14px -14px 10px;padding:10px 14px 8px}
+#md .modal-head h2{font-size:1.12rem}
+#md .modal-head .ib{width:34px;height:34px}
+
+/* Stage / player: crisp single-row header, compact video, generous lyrics viewport */
+#stage{padding:calc(6px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom))}
+#stage .sc{max-width:740px;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+#stage.syn .sc{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+#stage .stk{position:sticky;top:0!important;z-index:6;margin:0 -12px 6px;padding:6px 12px 6px;background:var(--bg);border-bottom:1px solid var(--ln)}
+#stage .stk .hd{display:flex!important;align-items:center!important;justify-content:space-between;gap:6px;flex-wrap:nowrap!important;min-height:34px}
+#stage .stk .tt{flex:1 1 auto;min-width:0;grid-column:auto;display:flex;flex-direction:column}
+#stage .stk .tt b{font-size:.92rem;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage .stk .tt small{font-size:.68rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage .stk .hr{flex:0 0 auto;width:auto!important;grid-column:auto!important;grid-row:auto!important;display:flex;align-items:center;gap:4px}
+#stage .stk .hr small{font-size:.7rem;white-space:nowrap}
+#stage .stk .hr #tpb{margin-left:0}
+#stage .stk .hr #modeName{display:none}
+#playTimer{display:inline-flex;align-items:center;gap:4px;padding:2px 6px!important;min-height:28px!important;border-radius:10px;font-size:.7rem}
+#playTimer strong{font-size:.82rem!important}
+#playTimer .ib{width:24px!important;height:24px!important}
+#playTimer .ic{width:13px!important;height:13px!important}
+.song-video,.native-video-placeholder{display:block;width:auto;max-width:100%;height:158px;max-height:24vh;aspect-ratio:16/9;min-height:110px;margin:5px auto 4px;background:#000;color:#fff;border-radius:10px;object-fit:contain;overflow:hidden}
+.native-video-placeholder{display:grid;place-items:center;font-size:.78rem;color:rgba(255,255,255,.68);text-align:center;padding:8px}
+@media (min-width:700px){.song-video,.native-video-placeholder{height:210px;max-height:30vh}}
+@media (max-height:540px){.song-video,.native-video-placeholder{height:110px;max-height:28vh}}
+.pl2{display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:nowrap}
+.pl2 .ib{width:36px;height:36px;flex:0 0 36px}
+.pl2 .ib .ic{width:17px;height:17px}
+.pl2 .seek-ten{min-width:0;height:28px;padding:0 7px;font-size:.7rem;font-weight:700;border-radius:14px;flex:0 0 auto;white-space:nowrap}
+.pl2 .tmx{font-size:.7rem;min-width:28px;flex:0 0 auto}
+.pl2 input[type=range]{flex:1 1 auto;min-width:28px;height:4px;margin:0}
+.pl2 input[type=range]::-webkit-slider-thumb{width:16px;height:16px;border-width:2px}
+.pl2 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-width:2px}
+.pl2 #spd{height:28px;padding:0 7px;font-size:.7rem;flex:0 0 auto}
+.tp{display:grid;gap:5px;margin-top:6px;padding-top:6px;border-top:1px solid var(--ln)}
+.tp .tr{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tp .ib,.tp .ib.sm{width:32px;height:32px;padding:0;font-size:.76rem}
+.tp .ib .ic{width:16px;height:16px}
+.tp .gt{width:52px;height:32px;padding:0 6px;margin:0;text-align:center;font-size:.82rem;border-radius:10px}
+#stage .ly{margin-top:6px;line-height:1.5}
+#stage .l{padding:4px 9px;border-radius:8px}
+#stage .tm{font-size:.7rem;font-variant-numeric:tabular-nums}
+.sbar{position:fixed;left:8px;right:8px;bottom:calc(54px + env(safe-area-inset-bottom));z-index:9;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:5px 6px;border-radius:18px;background:color-mix(in srgb,var(--sf) 96%,transparent);border:1px solid var(--ac);box-shadow:0 8px 26px rgba(0,0,0,.45)}
+.sbar .mkb{flex:1 1 auto;min-width:0;height:34px;min-height:0!important;padding:0 10px;font-size:.84rem;border-radius:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar .mkb .ic{width:15px;height:15px}
+.sbar .ib{width:32px;height:32px;flex:0 0 32px;padding:0}
+.sbar .ib .ic{width:15px;height:15px}
+.sbar .sp{display:none}
+.ctl{bottom:calc(6px + env(safe-area-inset-bottom));padding:3px 5px;gap:3px;border-radius:22px;z-index:8}
+.ctl .ib{width:36px;height:36px;flex:0 0 36px;padding:0}
+.ctl .ib .ic{width:17px;height:17px}
+.bar input,.bar select{min-height:36px;padding:6px 10px}
+select,.bar select{padding-right:28px!important;background-position:right 8px center}
+#syb.on .ic,#lpb.on .ic,#tpb.on .ic{fill:none!important}
+@media (min-width:460px){#stage .stk .hr #modeName{display:inline}}
+@media (max-width:350px){.sbar .ib{width:29px;height:29px;flex:0 0 29px}.sbar .mkb{font-size:.78rem;padding:0 7px}.pl2 .seek-ten{padding:0 5px;font-size:.66rem}.ctl .ib{width:33px;height:33px;flex:0 0 33px}}
 </style></head><body>
 <div id="spl"><img alt=""><h1>WorshipFlow</h1></div><header><img id="lg" width="36" height="36" alt=""><h1>WorshipFlow</h1><span class="hu"><button id="un" class="ib sm" onclick="undoA()" aria-label="undo" hidden></button><button id="re" class="ib sm" onclick="redoA()" aria-label="redo" hidden></button></span></header><div class="mq" id="mq" onclick="mqM()"><span></span></div>
 <div id="main"></div><nav id="nv"></nav><div id="md" hidden></div><div id="stage" hidden></div><div id="pr"></div><div id="cf" hidden></div><div id="ts" hidden></div>
@@ -969,7 +1063,11 @@ let spd=1,skd=false;
 const pl2=()=>`<div class="pl2"><button type="button" class="chip seek-ten" onclick="seekBy(-10)" aria-label="Reculer de 10 secondes" title="−10 s">↶ 10s</button><button id="pp" class="ib pri" onclick="ppt()" aria-label="play" ${(nativeTrack||nativeVideoTrack)&&!nativeReady?'disabled':''}>${I_('play')}</button><span id="ct" class="tmx">0:00</span><input id="sk" type="range" min="0" max="1000" value="0" ${nativeTrack&&!nativeReady?'disabled':''} oninput="skI(this.value)" onpointerdown="skd=true" onpointerup="skd=false" aria-label="seek"><span id="du" class="tmx">0:00</span><button type="button" class="chip seek-ten" onclick="seekBy(10)" aria-label="Avancer de 10 secondes" title="+10 s">10s ↷</button>${(nativeTrack||nativeVideoTrack)?'':`<button id="spd" class="chip" onclick="spdT()" aria-label="speed">${spd}×</button>`}</div>`;
 function currentTime(){const a=$('#au');return (nativeTrack||nativeVideoTrack)?nativeTime:(a?a.currentTime||0:0)}function currentDuration(){const a=$('#au');return (nativeTrack||nativeVideoTrack)?nativeDuration:(a&&Number.isFinite(a.duration)?a.duration:0)}
 function plI(){updateTimedResources();if(!$('#pp'))return;const d=currentDuration(),tm=currentTime(),k=$('#sk');if(k&&!skd)k.value=d?tm/d*1000:0;const c=$('#ct'),du=$('#du'),b=$('#pp');if(c)c.textContent=fm(tm);if(du)du.textContent=d?fm(d):'0:00';if(b&&(nativeTrack||nativeVideoTrack)){b.disabled=!nativeReady;if(k)k.disabled=!nativeReady;const icon=nativePlaying?'pause':'play';if(b.dataset.audioIcon!==icon){b.innerHTML=I_(icon);b.dataset.audioIcon=icon}}else if(b){const a=$('#au');b.innerHTML=I_(a&&!a.paused?'pause':'play')}}
-let nativePlaying=false,nativeReady=false;async function ppt(){if(nativeTrack||nativeVideoTrack){try{let state;if(nativeVideoTrack){if(!nativeReady){const g=sg(Q[I]);state=await NativeAudioAPI.playVideo({uri:g.videoUri,startAt:Math.floor(nativeTime)});nativeReady=true}else state=await (nativePlaying?NativeAudioAPI.pauseVideo():NativeAudioAPI.resumeVideo())}else{if(!nativeReady)return;state=await (nativePlaying?NativeAudioAPI.pause():NativeAudioAPI.resume())}nativePlaying=!!state.playing;plI()}catch(e){toast(e.message||t('notAvailable'))}return}const a=$('#au');if(a.paused)a.play().catch(()=>{});else a.pause()}
+let videoBoundsRaf=0;
+function getNativeVideoBounds(){const el=$('.native-video-placeholder');if(!el||$('#stage')?.hidden)return {visible:false,top:0,left:0,width:0,height:0};const r=el.getBoundingClientRect(),visible=r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;return {visible,top:Math.max(0,Math.round(r.top)),left:Math.max(0,Math.round(r.left)),width:Math.round(r.width),height:Math.round(r.height)}}
+function syncNativeVideoBounds(){if(!nativeVideoTrack||!NativeAudioAPI?.updateVideoBounds)return;if(videoBoundsRaf)cancelAnimationFrame(videoBoundsRaf);videoBoundsRaf=requestAnimationFrame(()=>{videoBoundsRaf=0;const bounds=getNativeVideoBounds();NativeAudioAPI.updateVideoBounds(bounds).catch(()=>{})})}
+addEventListener('resize',syncNativeVideoBounds);addEventListener('orientationchange',syncNativeVideoBounds);
+let nativePlaying=false,nativeReady=false;async function ppt(){if(nativeTrack||nativeVideoTrack){try{let state;if(nativeVideoTrack){if(!nativeReady){const g=sg(Q[I]);state=await NativeAudioAPI.playVideo({uri:g.videoUri,startAt:Math.floor(nativeTime),bounds:getNativeVideoBounds()});nativeReady=true;syncNativeVideoBounds()}else state=await (nativePlaying?NativeAudioAPI.pauseVideo():NativeAudioAPI.resumeVideo())}else{if(!nativeReady)return;state=await (nativePlaying?NativeAudioAPI.pause():NativeAudioAPI.resume())}nativePlaying=!!state.playing;plI()}catch(e){toast(e.message||t('notAvailable'))}return}const a=$('#au');if(a.paused)a.play().catch(()=>{});else a.pause()}
 function seekTo(sec){const d=currentDuration(),v=Math.max(0,d?Math.min(sec,d):sec);if(nativeTrack||nativeVideoTrack){if(!nativeReady)return;nativeTime=v;(nativeVideoTrack?NativeAudioAPI.seekVideoTo({seconds:Math.floor(v)}):NativeAudioAPI.seekTo({seconds:Math.floor(v)})).catch(e=>toast(e.message||t('notAvailable')));plI()}else{const a=$('#au');if(a&&a.duration)a.currentTime=v}}
 function seekBy(d){seekTo(currentTime()+d)}function skI(v){const d=currentDuration();if(d)seekTo(d*v/1000)}
 function spdT(){const L=[.75,.9,1,1.1,1.25];spd=L[(L.indexOf(spd)+1)%L.length];const a=$('#au');if(a)a.playbackRate=spd;$('#spd').textContent=spd+'×'}
@@ -1010,13 +1108,14 @@ function step(){const g=sg(Q[I]);if(!g){stop();return}const b=itW(g,'before');ph
   if(b.length){$('#stage').innerHTML=`<div class="sc"><small>${I+1}/${Q.length}</small><h2>${g.n}. ${esc(g.title)}</h2>${g.by?`<small class="by">${esc(g.by)}</small>`:''}${inH(b)}<div class="bar" style="justify-content:center;margin-top:24px">${ib('play','start()',t('go'),'pri big')}</div></div>`+bar();playbackTimer()}else start()}
 async function start(){const old=$('#au');if(old)old.pause();if(nativeTrack&&NativeAudioAPI)await NativeAudioAPI.stop();if(nativeVideoTrack&&NativeAudioAPI)await NativeAudioAPI.stopVideo();const g=sg(Q[I]),na=NativeAudioAPI;nativeTrack=!!(g.audioUri&&na&&!g.videoUri&&!g.hasVideo);nativeVideoTrack=!!(g.videoUri&&na&&window.Capacitor?.isNativePlatform?.());nativeReady=false;nativePlaying=false;const videoBlob=nativeVideoTrack?null:await get('media',g.id),a=nativeTrack?null:await get('audio',g.id);videoTrack=!!(g.videoUri||videoBlob);clearInterval(abT);if(url&&url.startsWith('blob:'))URL.revokeObjectURL(url);url=nativeVideoTrack?null:(videoTrack?(g.videoUri||(videoBlob?URL.createObjectURL(videoBlob):null)):(a?URL.createObjectURL(a):null));lp=playMode=='current';nativeTime=0;nativeDuration=+g.durationSec||0;syn=false;ph='play';ab=g.ab?[...g.ab]:[null,null];abOn=false;
   const st=$('#stage');st.classList.remove('syn');
-  const intro=autoIntro?itW(g,'before'):[];autoIntro=false;st.innerHTML=`<div class="sc"><div class="stk"><div class="hd"><span class="tt"><b>${g.n}. ${esc(g.title)}</b>${g.by?`<small>${esc(g.by)}</small>`:''}</span><span class="hr"><small>${I+1}/${Q.length}</small>${(url||nativeTrack||nativeVideoTrack)?`<button id="lpb" class="ib sm ${playMode=='current'||playMode=='service'?'on':''}" onclick="cyclePlayMode()" aria-label="${t('playbackMode')}: ${modeLabel()}" title="${modeLabel()}">${I_('loop')}</button><small id="modeName">${modeLabel()}</small>`:''}<button id="tpb" class="ib sm ${tpo?'on':''}" onclick="tpt()" aria-label="tools">${I_('reg')}</button></span></div>${url?(videoTrack?`<video id="au" src="${esc(url)}" playsinline preload="metadata" style="display:block;width:100%;max-height:34vh;object-fit:contain;background:#000;border-radius:12px;margin:8px 0"></video>`:`<audio id="au" src="${esc(url)}" preload="metadata"></audio>`):(nativeVideoTrack?`<div class="native-video-placeholder" role="status">${afText('Vidéo ouverte dans le lecteur Android','Video misokatra ao amin’ny mpamaky Android','Video opened in Android player')}</div>`:'')}${(url||nativeTrack||nativeVideoTrack)?pl2():''}<div id="tp" class="tp" ${tpo?'':'hidden'}>${url?`<div class="tr"><button class="ib sm" onclick="setAB(0)">A</button><button class="ib sm" onclick="setAB(1)">B</button><button id="abb" class="ib sm" onclick="abt()">A↔B</button>${videoTrack?'':`<button class="ib sm" onclick="eqt()" aria-label="EQ">EQ</button>`}<small id="abt"></small></div>${videoTrack?'':`<div id="eqp" class="eq" hidden>${eqH()}</div>`}`:''}<div class="tr"><input id="gm" class="gt" type="number" inputmode="numeric" min="0" placeholder="min"><b>:</b><input id="gs" class="gt" type="number" inputmode="numeric" min="0" max="59" placeholder="sec"><button class="ib sm" onclick="gotoT()" aria-label="go">${I_('next')}</button>${ib('sync','tsy()',t('sy'))}${g.sync&&g.sync.length?ib('trash','clrS()',t('sd'),'err'):''}</div><div class="tr"><button class="ib sm" onclick="ft(-1)">A−</button><button class="ib sm" onclick="ft(1)">A+</button>${ib('full','fsc()',t('fullscreen'))}</div></div></div><div id="bn">${inH([...intro,...visibleDuring(g)])}</div><div class="ly ${g.sync&&g.sync.length?'sy':''}">${lns(g).map((x,i)=>`<div class="l" data-i="${i}" onclick="tapL(${i})"><span>${esc(x)||'&nbsp;'}</span><small class="tm">${g.sync&&g.sync[i]!=null?fm(g.sync[i]):''}</small></div>`).join('')}</div></div><div id="sbar" class="sbar" hidden><button class="pri mkb" onclick="mark()">${I_('check')} ${t('mk')}</button>${ib('undo','undo()','undo')}${ib('up','selL(-1)','up')}${ib('down','selL(1)','down')}<span class="sp"></span>${ib('trash','clrS()',t('sd'),'err')}${ib('x','synEnd(0)',t('bk'))}${ib('check','synEnd(1)',t('sv'),'pri')}</div>`+bar();
+  const intro=autoIntro?itW(g,'before'):[];autoIntro=false;const hasMedia=!!(url||nativeTrack||nativeVideoTrack);st.innerHTML=`<div class="sc"><div class="stk"><div class="hd"><span class="tt"><b>${g.n}. ${esc(g.title)}</b>${g.by?`<small>${esc(g.by)}</small>`:''}</span><span class="hr"><small>${I+1}/${Q.length}</small>${hasMedia?`<button id="lpb" class="ib sm ${playMode=='current'||playMode=='service'?'on':''}" onclick="cyclePlayMode()" aria-label="${t('playbackMode')}: ${modeLabel()}" title="${modeLabel()}">${I_('loop')}</button><small id="modeName">${modeLabel()}</small><button id="syb" class="ib sm ${syn?'on':''}" onclick="tsy()" aria-label="${t('sy')}" title="${t('sy')}">${I_('sync')}</button>`:''}<button id="tpb" class="ib sm ${tpo?'on':''}" onclick="tpt()" aria-label="tools" title="${t('menu')}">${I_('reg')}</button></span></div>${url?(videoTrack?`<video id="au" class="song-video" src="${esc(url)}" playsinline preload="metadata"></video>`:`<audio id="au" src="${esc(url)}" preload="metadata"></audio>`):(nativeVideoTrack?`<div class="native-video-placeholder" role="status">${afText('Vidéo ouverte dans le lecteur Android','Video misokatra ao amin’ny mpamaky Android','Video opened in Android player')}</div>`:'')}${hasMedia?pl2():''}<div id="tp" class="tp" ${tpo?'':'hidden'}>${url?`<div class="tr"><button class="ib sm" onclick="setAB(0)">A</button><button class="ib sm" onclick="setAB(1)">B</button><button id="abb" class="ib sm" onclick="abt()">A↔B</button>${videoTrack?'':`<button class="ib sm" onclick="eqt()" aria-label="EQ">EQ</button>`}<small id="abt"></small></div>${videoTrack?'':`<div id="eqp" class="eq" hidden>${eqH()}</div>`}`:''}<div class="tr"><input id="gm" class="gt" type="number" inputmode="numeric" min="0" placeholder="min"><b>:</b><input id="gs" class="gt" type="number" inputmode="numeric" min="0" max="59" placeholder="sec"><button class="ib sm" onclick="gotoT()" aria-label="go">${I_('next')}</button>${g.sync&&g.sync.length?ib('trash','clrS()',t('sd'),'err'):''}<span class="sp"></span><button class="ib sm" onclick="ft(-1)">A−</button><button class="ib sm" onclick="ft(1)">A+</button>${ib('full','fsc()',t('fullscreen'))}</div></div></div><div id="bn">${inH([...intro,...visibleDuring(g)])}</div><div class="ly ${g.sync&&g.sync.length?'sy':''}">${lns(g).map((x,i)=>`<div class="l" data-i="${i}" onclick="tapL(${i})"><span>${esc(x)||'&nbsp;'}</span><small class="tm">${g.sync&&g.sync[i]!=null?fm(g.sync[i]):''}</small></div>`).join('')}</div></div><div id="sbar" class="sbar" hidden><button class="pri mkb" onclick="mark()">${I_('check')} ${t('mk')}</button>${ib('undo','undo()','undo')}${ib('up','selL(-1)','up')}${ib('down','selL(1)','down')}${ib('trash','clrS()',t('sd'),'err')}${ib('x','synEnd(0)',t('bk'))}${ib('check','synEnd(1)',t('sv'),'pri')}</div>`+bar();
+  st.onscroll=syncNativeVideoBounds;
   if(nativeTrack){if(!nativeListeners){await na.addListener('progress',e=>{if(!nativeTrack)return;nativeReady=true;nativeTime=+e.time||0;nativeDuration=+e.duration||nativeDuration;nativePlaying=!!e.playing;plI();hl()});await na.addListener('ended',e=>{const g=sg(Q[I]);if(nativeTrack&&g&&(!e.uri||e.uri===g.audioUri))done(g)});await na.addListener('error',e=>{nativePlaying=false;nativeReady=false;plI();toast(e.message||t('notAvailable'))});nativeListeners=true}await na.setLoop({enabled:lp});try{await na.play({uri:g.audioUri});nativeReady=true;nativePlaying=true;}catch(e){nativeReady=false;nativePlaying=false;toast(e.message||t('notAvailable'))}plI();playbackTimer()}
-  else if(nativeVideoTrack){if(!nativeVideoListeners){await na.addListener('videoProgress',e=>{if(!nativeVideoTrack)return;nativeReady=true;nativeTime=+e.time||0;nativeDuration=+e.duration||nativeDuration;nativePlaying=!!e.playing;plI();hl()});await na.addListener('videoEnded',()=>{const g=sg(Q[I]);if(nativeVideoTrack&&g)done(g)});await na.addListener('videoError',e=>{nativePlaying=false;nativeReady=false;plI();toast(e.message||t('notAvailable'))});await na.addListener('videoClosed',()=>{if(nativeVideoTrack){nativePlaying=false;nativeReady=false;plI()}});nativeVideoListeners=true}await na.setVideoLoop({enabled:lp});try{const state=await na.playVideo({uri:g.videoUri});nativeReady=true;nativePlaying=!!state.playing;}catch(e){nativeReady=false;nativePlaying=false;toast(e.message||t('notAvailable'))}plI();playbackTimer()}
+  else if(nativeVideoTrack){if(!nativeVideoListeners){await na.addListener('videoProgress',e=>{if(!nativeVideoTrack)return;nativeReady=true;nativeTime=+e.time||0;nativeDuration=+e.duration||nativeDuration;nativePlaying=!!e.playing;plI();hl()});await na.addListener('videoEnded',()=>{const g=sg(Q[I]);if(nativeVideoTrack&&g)done(g)});await na.addListener('videoError',e=>{nativePlaying=false;nativeReady=false;plI();toast(e.message||t('notAvailable'))});await na.addListener('videoClosed',()=>{if(nativeVideoTrack){nativePlaying=false;nativeReady=false;plI()}});nativeVideoListeners=true}await na.setVideoLoop({enabled:lp});try{const state=await na.playVideo({uri:g.videoUri,bounds:getNativeVideoBounds()});nativeReady=true;nativePlaying=!!state.playing;syncNativeVideoBounds();setTimeout(syncNativeVideoBounds,120)}catch(e){nativeReady=false;nativePlaying=false;toast(e.message||t('notAvailable'))}plI();playbackTimer()}
   else{const au=$('#au');if(au){au.loop=lp;if(!videoTrack)eqAttach(au);au.onended=()=>{if(videoTrack&&NativeAudioAPI?.setKeepScreenOn)NativeAudioAPI.setKeepScreenOn({enabled:false}).catch(()=>{});done(g)};au.ontimeupdate=()=>{plI();hl()};au.onplay=()=>{plI();if(videoTrack&&NativeAudioAPI?.setKeepScreenOn)NativeAudioAPI.setKeepScreenOn({enabled:true}).catch(()=>{})};au.onpause=()=>{plI();if(videoTrack&&NativeAudioAPI?.setKeepScreenOn)NativeAudioAPI.setKeepScreenOn({enabled:false}).catch(()=>{})};au.onloadedmetadata=au.ondurationchange=plI;au.playbackRate=spd;au.play().catch(()=>{});abT=setInterval(()=>{if(abOn&&ab[1]!=null&&au.currentTime>=ab[1])au.currentTime=ab[0]},80);abUi()}playbackTimer()}}
 function done(g){if(playMode=='current'){seekTo(0);if(nativeTrack){NativeAudioAPI.resume();nativePlaying=true}else if(nativeVideoTrack){NativeAudioAPI.seekVideoTo({seconds:0});NativeAudioAPI.resumeVideo();nativePlaying=true}else $('#au')?.play().catch(()=>{});return}if(playMode=='next'){if(I>=Q.length-1){stop();return}I++;autoIntro=true;start();return}if(playMode=='service'){I=(I+1)%Q.length;autoIntro=true;start();return}ph='post';postScr(g)}
 function postScr(g){$('#stage').innerHTML=`<div class="sc"><h2>${esc(g.title)}</h2>${inH(itW(g,'after'))}<p class="mu">${t('manualNext')}</p><div class="bar" style="justify-content:center">${ib('fwd','next()',t('nx'),'pri big')}</div></div>`+bar();playbackTimer()}
-function tpt(){tpo=!tpo;$('#tp').hidden=!tpo;$('#tpb').classList.toggle('on',tpo)}
+function tpt(){tpo=!tpo;$('#tp').hidden=!tpo;$('#tpb').classList.toggle('on',tpo);syncNativeVideoBounds()}
 const PLAY_MODES=[['current','repeatTrack'],['service','repeatService'],['manual','manualMode'],['next','autoNext']];
 function modeLabel(){const m=PLAY_MODES.find(([v])=>v===playMode);return t(m?m[1]:'manualMode')}
 async function cyclePlayMode(){let i=PLAY_MODES.findIndex(([v])=>v===playMode);if(i<0)i=PLAY_MODES.findIndex(([v])=>v==='manual');const next=PLAY_MODES[(i+1)%PLAY_MODES.length];await selectPlayMode(next[0]);toast(`${t('playbackMode')} : ${t(next[1])}`)}
@@ -1028,13 +1127,13 @@ function gotoT(){const x=(+$('#gm').value||0)*60+(+$('#gs').value||0);seekTo(x);
 /* Synchronisation */
 function nb(sc){const g=sg(Q[I]),L=lns(g);while(mp<L.length-1&&!L[mp].trim())mp++;document.querySelectorAll('.l').forEach(e=>e.classList.toggle('nx',syn&&+e.dataset.i==mp));const e=document.querySelector('.l.nx');if(sc&&e)e.scrollIntoView({block:'center',behavior:'smooth'})}
 const tmL=(i,g)=>{const e=document.querySelector('.l[data-i="'+i+'"] .tm');if(e)e.textContent=g.sync[i]!=null?fm(g.sync[i]):''};
-function tsy(){if(syn){synEnd(1);return}const g=sg(Q[I]);if(!$('#au')&&!nativeTrack&&!nativeVideoTrack)return;syn=true;syn0=g.sync?[...g.sync]:[];g.sync=g.sync||[];mst=[];const L=lns(g);mp=0;while(mp<L.length-1&&(!L[mp].trim()||g.sync[mp]!=null))mp++;$('#stage').classList.add('syn');$('#sbar').hidden=false;nb(1);if(nativeTrack||nativeVideoTrack){if(!nativePlaying)ppt()}else $('#au').play().catch(()=>{})}
+function tsy(){if(syn){synEnd(1);return}const g=sg(Q[I]);if(!$('#au')&&!nativeTrack&&!nativeVideoTrack)return;syn=true;syn0=g.sync?[...g.sync]:[];g.sync=g.sync||[];mst=[];const L=lns(g);mp=0;while(mp<L.length-1&&(!L[mp].trim()||g.sync[mp]!=null))mp++;tpo=false;const tp=$('#tp');if(tp)tp.hidden=true;$('#tpb')?.classList.remove('on');$('#syb')?.classList.add('on');$('#stage').classList.add('syn');$('#sbar').hidden=false;syncNativeVideoBounds();nb(1);if(nativeTrack||nativeVideoTrack){if(!nativePlaying)ppt()}else $('#au').play().catch(()=>{})}
 function selL(d){const L=lns(sg(Q[I]));let k=mp+d;while(k>=0&&k<L.length&&!L[k].trim())k+=d;if(k>=0&&k<L.length)mp=k;nb(1)}
 function tapL(i){const g=sg(Q[I]),a=$('#au');if(!a&&!nativeTrack&&!nativeVideoTrack)return;if(syn){if(lns(g)[i].trim()){mp=i;nb(1)}}else if(g.sync&&g.sync[i]!=null){seekTo(g.sync[i]);if(nativeTrack||nativeVideoTrack)ppt();else a.play().catch(()=>{})}}
 let markBusy=false;
 async function mark(){if(markBusy||!syn)return;const g=sg(Q[I]),target=mp;if(!g)return;markBusy=true;try{hap();let stamp=currentTime();if(nativeVideoTrack&&NativeAudioAPI?.getVideoState){try{const state=await NativeAudioAPI.getVideoState(),precise=Number(state.time);if(Number.isFinite(precise)&&precise>=0)stamp=precise;nativeTime=stamp;nativeDuration=Number(state.duration)||nativeDuration}catch(e){toast(e.message||t('notAvailable'))}}if(!syn||g!==sg(Q[I]))return;mst.push([target,g.sync[target]]);g.sync[target]=stamp;tmL(target,g);await put('songs',g);const L=lns(g);let k=target+1;while(k<L.length&&!L[k].trim())k++;if(k<L.length)mp=k;nb(1)}finally{markBusy=false}}
 function undo(){const g=sg(Q[I]);if(!mst.length)return;const [i,o]=mst.pop();if(o==null)delete g.sync[i];else g.sync[i]=o;mp=i;tmL(i,g);put('songs',g);nb(1)}
-function synEnd(ok){const g=sg(Q[I]);if(!ok){g.sync=syn0;lns(g).forEach((_,i)=>tmL(i,g))}put('songs',g);syn=false;$('#sbar').hidden=true;$('#stage').classList.remove('syn');nb();toast(ok?t('sv'):t('bk'))}
+function synEnd(ok){const g=sg(Q[I]);if(!ok){g.sync=syn0;lns(g).forEach((_,i)=>tmL(i,g))}put('songs',g);syn=false;$('#sbar').hidden=true;$('#syb')?.classList.remove('on');$('#stage').classList.remove('syn');syncNativeVideoBounds();nb();toast(ok?t('sv'):t('bk'))}
 async function clrS(){if(!await ask(t('sd')+' ?'))return;const g=sg(Q[I]);g.sync=[];mst=[];await put('songs',g);lns(g).forEach((_,i)=>tmL(i,g));mp=0;nb(1)}
 function hl(){const g=sg(Q[I]);if(!g||syn||!g.sync||!g.sync.length)return;const tm=currentTime();let k=-1;g.sync.forEach((x,i)=>{if(x!=null&&x<=tm)k=i});
   document.querySelectorAll('.l').forEach(e=>{const on=+e.dataset.i==k;if(on&&!e.classList.contains('on'))e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.toggle('on',on)})}

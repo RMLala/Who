@@ -67,6 +67,7 @@ public class NativeAudioPlugin extends Plugin {
     // Video playback is deliberately separate from the audio MediaPlayer path.
     // The selected content:// URI is opened directly by Android's VideoView; no media copy is made.
     private Dialog videoDialog;
+    private FrameLayout videoContainer;
     private VideoView videoView;
     private MediaController videoController;
     private Runnable videoProgressTask;
@@ -290,10 +291,16 @@ public class NativeAudioPlugin extends Plugin {
                 videoDialog = new Dialog(activity);
                 videoDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
                 FrameLayout container = new FrameLayout(activity);
-                container.setBackgroundColor(android.graphics.Color.BLACK);
+                videoContainer = container;
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setColor(android.graphics.Color.BLACK);
+                float density = activity.getResources().getDisplayMetrics().density;
+                bg.setCornerRadius(10f * density);
+                container.setBackground(bg);
+                container.setClipToOutline(true);
                 videoView = new VideoView(activity);
                 container.addView(videoView, new FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER));
                 videoDialog.setContentView(container);
                 videoDialog.setCancelable(false);
                 videoDialog.setCanceledOnTouchOutside(false);
@@ -305,6 +312,7 @@ public class NativeAudioPlugin extends Plugin {
                         videoView = null;
                     }
                     videoController = null;
+                    videoContainer = null;
                     videoDialog = null;
                     keepScreen(false);
                     JSObject event = new JSObject();
@@ -312,26 +320,7 @@ public class NativeAudioPlugin extends Plugin {
                     notifyListeners("videoClosed", event);
                 });
                 videoDialog.show();
-                Window window = videoDialog.getWindow();
-                if (window != null) {
-                    window.setBackgroundDrawableResource(android.R.color.transparent);
-                    android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
-                    float density = metrics.density;
-                    int margin = Math.round(16f * density);
-                    int width = Math.max(1, metrics.widthPixels - (margin * 2));
-                    int maxHeight = Math.max(1, Math.min(Math.round(metrics.heightPixels * 0.38f), Math.round(220f * density)));
-                    int minHeight = Math.min(Math.round(150f * density), maxHeight);
-                    int height = Math.max(minHeight, Math.min(Math.round(width * 9f / 16f), maxHeight));
-                    WindowManager.LayoutParams params = window.getAttributes();
-                    params.width = width;
-                    params.height = height;
-                    params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-                    params.y = Math.round(56f * density);
-                    params.dimAmount = 0f;
-                    params.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
-                    window.setAttributes(params);
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-                }
+                applyVideoWindowBounds(activity, videoDialog.getWindow(), container, call.getObject("bounds"));
                 videoController = new MediaController(activity);
                 videoController.setAnchorView(videoView);
                 videoView.setMediaController(videoController);
@@ -377,6 +366,68 @@ public class NativeAudioPlugin extends Plugin {
                 releaseVideo(true);
             }
         });
+    }
+
+    @PluginMethod public void updateVideoBounds(PluginCall call) {
+        handler.post(() -> {
+            Activity activity = getActivity();
+            if (activity != null && videoDialog != null && videoDialog.isShowing()) {
+                applyVideoWindowBounds(activity, videoDialog.getWindow(), videoContainer, call.getData());
+            }
+            call.resolve();
+        });
+    }
+
+    private void applyVideoWindowBounds(Activity activity, Window window, FrameLayout container, org.json.JSONObject bounds) {
+        if (window == null || activity == null) return;
+        window.setBackgroundDrawableResource(android.R.color.transparent);
+        android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+        float density = metrics.density;
+        int margin = Math.round(12f * density);
+        int width = Math.max(1, metrics.widthPixels - (margin * 2));
+        int maxHeight = Math.max(1, Math.min(Math.round(metrics.heightPixels * 0.28f), Math.round(190f * density)));
+        int minHeight = Math.min(Math.round(120f * density), maxHeight);
+        int height = Math.max(minHeight, Math.min(Math.round(width * 9f / 16f), maxHeight));
+        int topY = Math.round(76f * density);
+        boolean visible = true;
+
+        if (bounds != null) {
+            if (bounds.has("visible")) visible = bounds.optBoolean("visible", true);
+            double bw = bounds.optDouble("width", -1);
+            double bh = bounds.optDouble("height", -1);
+            double by = bounds.optDouble("top", Double.NaN);
+            if (Double.isNaN(by)) by = bounds.optDouble("y", Double.NaN);
+            if (bw > 0 && bh > 0) {
+                width = Math.max(1, Math.min(metrics.widthPixels, (int) Math.round(bw * density)));
+                height = Math.max(1, Math.min(metrics.heightPixels, (int) Math.round(bh * density)));
+            }
+            if (!Double.isNaN(by)) {
+                android.graphics.Rect visibleFrame = new android.graphics.Rect();
+                activity.getWindow().getDecorView().getWindowVisibleDisplayFrame(visibleFrame);
+                int statusOffset = Math.max(0, visibleFrame.top);
+                int webTop = statusOffset;
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                    int[] loc = new int[2];
+                    getBridge().getWebView().getLocationOnScreen(loc);
+                    webTop = loc[1];
+                }
+                int extraOffset = Math.max(0, webTop - statusOffset);
+                topY = Math.max(0, (int) Math.round(by * density) + extraOffset);
+            }
+        }
+
+        if (container != null) {
+            container.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
+        }
+        WindowManager.LayoutParams params = window.getAttributes();
+        params.width = visible ? width : 1;
+        params.height = visible ? height : 1;
+        params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        params.y = visible ? topY : -1000;
+        params.dimAmount = 0f;
+        params.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        window.setAttributes(params);
+        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
     }
 
     @PluginMethod public void getVideoState(PluginCall call) {
@@ -468,6 +519,7 @@ public class NativeAudioPlugin extends Plugin {
         Dialog oldDialog = videoDialog;
         videoView = null;
         videoController = null;
+        videoContainer = null;
         videoDialog = null;
         if (oldView != null) { try { oldView.stopPlayback(); } catch (Exception ignored) {} }
         if (dismiss && oldDialog != null && oldDialog.isShowing()) {
