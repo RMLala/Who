@@ -24,3 +24,15 @@ test('native marker reads the current VideoView timestamp before saving',()=>{
   assert.match(native,/public void getVideoState\(PluginCall call\)/);
   assert.match(html,/await NativeAudioAPI\.getVideoState\(\)/);
 });
+
+test('Android video plugin guards prepared state and immersive activity null-safety',()=>{
+  assert.match(native,/private boolean videoPrepared = false;/);
+  assert.match(native,/videoDialog\.requestWindowFeature\(Window\.FEATURE_NO_TITLE\)/);
+  assert.match(native,/if \(videoView == null \|\| !videoPrepared\)/);
+  assert.match(native,/Activity activity = getActivity\(\);\s*if \(activity == null\)/);
+});
+
+test('timed resources track native video playback and stop revokes blob URLs',()=>{
+  assert.match(html,/nativeTrack\|\|nativeVideoTrack\|\|\$\('#au'\)/);
+  assert.match(html,/function stop\(\)\{[\s\S]*URL\.revokeObjectURL\(url\)/);
+});

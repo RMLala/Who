@@ -70,6 +70,7 @@ public class NativeAudioPlugin extends Plugin {
     private VideoView videoView;
     private MediaController videoController;
     private Runnable videoProgressTask;
+    private boolean videoPrepared = false;
     private boolean videoLoopEnabled = false;
     private PluginCall pendingVideoPlay;
 
@@ -287,7 +288,7 @@ public class NativeAudioPlugin extends Plugin {
                 if (activity == null) throw new IllegalStateException("Activité Android indisponible.");
                 Uri uri = Uri.parse(raw);
                 videoDialog = new Dialog(activity);
-                videoDialog.getWindow();
+                videoDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
                 FrameLayout container = new FrameLayout(activity);
                 container.setBackgroundColor(android.graphics.Color.BLACK);
                 videoView = new VideoView(activity);
@@ -298,6 +299,7 @@ public class NativeAudioPlugin extends Plugin {
                 videoDialog.setCanceledOnTouchOutside(false);
                 videoDialog.setOnDismissListener(dialog -> {
                     stopVideoProgress();
+                    videoPrepared = false;
                     if (videoView != null) {
                         try { videoView.stopPlayback(); } catch (Exception ignored) {}
                         videoView = null;
@@ -317,8 +319,8 @@ public class NativeAudioPlugin extends Plugin {
                     float density = metrics.density;
                     int margin = Math.round(16f * density);
                     int width = Math.max(1, metrics.widthPixels - (margin * 2));
-                    int maxHeight = Math.round(220f * density);
-                    int minHeight = Math.round(150f * density);
+                    int maxHeight = Math.max(1, Math.min(Math.round(metrics.heightPixels * 0.38f), Math.round(220f * density)));
+                    int minHeight = Math.min(Math.round(150f * density), maxHeight);
                     int height = Math.max(minHeight, Math.min(Math.round(width * 9f / 16f), maxHeight));
                     WindowManager.LayoutParams params = window.getAttributes();
                     params.width = width;
@@ -335,6 +337,7 @@ public class NativeAudioPlugin extends Plugin {
                 videoView.setMediaController(videoController);
                 videoView.setOnPreparedListener(mp -> {
                     try {
+                        videoPrepared = true;
                         Integer startAt = call.getInt("startAt", 0);
                         if (startAt != null && startAt > 0) videoView.seekTo(startAt * 1000);
                         videoView.start();
@@ -361,6 +364,7 @@ public class NativeAudioPlugin extends Plugin {
                     }
                 });
                 videoView.setOnErrorListener((mp, what, extra) -> {
+                    videoPrepared = false;
                     String message = "Lecture vidéo impossible (" + what + "/" + extra + ").";
                     if (pendingVideoPlay != null) { pendingVideoPlay.reject(message); pendingVideoPlay = null; }
                     notifyVideoError(message);
@@ -377,14 +381,14 @@ public class NativeAudioPlugin extends Plugin {
 
     @PluginMethod public void getVideoState(PluginCall call) {
         handler.post(() -> {
-            if (videoView == null) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
+            if (videoView == null || !videoPrepared) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
             call.resolve(videoState());
         });
     }
 
     @PluginMethod public void pauseVideo(PluginCall call) {
         handler.post(() -> {
-            if (videoView == null) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
+            if (videoView == null || !videoPrepared) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
             if (videoView.isPlaying()) videoView.pause();
             stopVideoProgress(); keepScreen(false); call.resolve(videoState());
         });
@@ -392,16 +396,19 @@ public class NativeAudioPlugin extends Plugin {
 
     @PluginMethod public void resumeVideo(PluginCall call) {
         handler.post(() -> {
-            if (videoView == null) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
+            if (videoView == null || !videoPrepared) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
             videoView.start(); keepScreen(true); startVideoProgress(); call.resolve(videoState());
         });
     }
 
     @PluginMethod public void seekVideoTo(PluginCall call) {
         handler.post(() -> {
-            if (videoView == null) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
+            if (videoView == null || !videoPrepared) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
             Integer seconds = call.getInt("seconds", 0);
-            videoView.seekTo(Math.max(0, seconds == null ? 0 : seconds) * 1000);
+            int targetMs = Math.max(0, seconds == null ? 0 : seconds) * 1000;
+            int maxMs = videoView.getDuration();
+            if (maxMs > 0) targetMs = Math.min(maxMs, targetMs);
+            videoView.seekTo(targetMs);
             call.resolve(videoState());
         });
     }
@@ -417,9 +424,9 @@ public class NativeAudioPlugin extends Plugin {
 
     private JSObject videoState() {
         JSObject state = new JSObject();
-        if (videoView != null) {
-            state.put("time", videoView.getCurrentPosition() / 1000.0);
-            state.put("duration", videoView.getDuration() / 1000.0);
+        if (videoView != null && videoPrepared) {
+            state.put("time", Math.max(0, videoView.getCurrentPosition()) / 1000.0);
+            state.put("duration", Math.max(0, videoView.getDuration()) / 1000.0);
             state.put("playing", videoView.isPlaying());
         } else {
             state.put("time", 0); state.put("duration", 0); state.put("playing", false);
@@ -431,7 +438,7 @@ public class NativeAudioPlugin extends Plugin {
         stopVideoProgress();
         videoProgressTask = new Runnable() {
             @Override public void run() {
-                if (videoView == null) return;
+                if (videoView == null || !videoPrepared) return;
                 try {
                     JSObject state = videoState();
                     notifyListeners("videoProgress", state);
@@ -455,6 +462,7 @@ public class NativeAudioPlugin extends Plugin {
 
     private void releaseVideo(boolean dismiss) {
         stopVideoProgress();
+        videoPrepared = false;
         if (pendingVideoPlay != null) { pendingVideoPlay.reject("Lecture vidéo arrêtée."); pendingVideoPlay = null; }
         VideoView oldView = videoView;
         Dialog oldDialog = videoDialog;
@@ -751,7 +759,13 @@ public class NativeAudioPlugin extends Plugin {
                 if (input == null) throw new java.io.IOException("Fichier audio inaccessible.");
                 byte[] buffer = new byte[64 * 1024];
                 int count;
-                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                long total = 0;
+                final long maxBytes = 50L * 1024 * 1024;
+                while ((count = input.read(buffer)) != -1) {
+                    total += count;
+                    if (total > maxBytes) throw new java.io.IOException("Fichier audio trop volumineux (> 50 Mo) pour la sauvegarde.");
+                    output.write(buffer, 0, count);
+                }
                 JSObject result = new JSObject();
                 result.put("data", Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP));
                 call.resolve(result);
@@ -859,7 +873,10 @@ public class NativeAudioPlugin extends Plugin {
     @PluginMethod public void seekTo(PluginCall call) {
         command(call, () -> {
             Integer seconds = call.getInt("seconds", 0);
-            player.seekTo(Math.min(player.getDuration(), Math.max(0, seconds == null ? 0 : seconds) * 1000));
+            int targetMs = Math.max(0, seconds == null ? 0 : seconds) * 1000;
+            int maxMs = player.getDuration();
+            if (maxMs > 0) targetMs = Math.min(maxMs, targetMs);
+            player.seekTo(targetMs);
         });
     }
     @PluginMethod public void setLoop(PluginCall call) {
@@ -876,9 +893,11 @@ public class NativeAudioPlugin extends Plugin {
     }
     @PluginMethod public void setImmersive(PluginCall call) {
         final boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
-        getActivity().runOnUiThread(() -> {
+        Activity activity = getActivity();
+        if (activity == null) { call.reject("Activité Android indisponible."); return; }
+        activity.runOnUiThread(() -> {
             try {
-                Window window = getActivity().getWindow();
+                Window window = activity.getWindow();
                 View decor = window.getDecorView();
                 int flags = enabled ? (View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE) : View.SYSTEM_UI_FLAG_VISIBLE;
                 decor.setSystemUiVisibility(flags);
@@ -899,8 +918,8 @@ public class NativeAudioPlugin extends Plugin {
     private void resolveState(PluginCall call) {
         JSObject out = new JSObject();
         if (player != null && prepared) {
-            out.put("time", player.getCurrentPosition() / 1000.0);
-            out.put("duration", player.getDuration() / 1000.0);
+            out.put("time", Math.max(0, player.getCurrentPosition()) / 1000.0);
+            out.put("duration", Math.max(0, player.getDuration()) / 1000.0);
             out.put("playing", player.isPlaying());
         } else {
             out.put("time", 0); out.put("duration", 0); out.put("playing", false);
@@ -914,8 +933,8 @@ public class NativeAudioPlugin extends Plugin {
                 if (player == null || !prepared) return;
                 try {
                     JSObject state = new JSObject();
-                    state.put("time", player.getCurrentPosition() / 1000.0);
-                    state.put("duration", player.getDuration() / 1000.0);
+                    state.put("time", Math.max(0, player.getCurrentPosition()) / 1000.0);
+                    state.put("duration", Math.max(0, player.getDuration()) / 1000.0);
                     state.put("playing", player.isPlaying());
                     notifyListeners("progress", state);
                     if (player.isPlaying()) audioHandler.postDelayed(this, 500);
