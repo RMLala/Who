@@ -26,7 +26,7 @@ html = replaceOnce(
   'cloud SDK insertion point'
 );
 html = '<!-- WorshipFlow ' + pkg.version + ' standalone HTML. Generated from www/index.html + appforge-cloud-sync.js. -->\n' + html;
-if (html.includes('appforge-cloud-sync.js') || html.includes('href="manifest.webmanifest"')) {
+if (html.includes('<script src="appforge-cloud-sync.js"') || html.includes('href="manifest.webmanifest"')) {
   throw new Error('Standalone build still references an external PWA/cloud asset.');
 }
 if (!html.includes("const VER='" + pkg.version + "'")) {
