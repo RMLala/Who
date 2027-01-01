@@ -33,3 +33,6 @@ Cet audit remplace le plan initial de vérification. Il distingue les éléments
 
 ## Règle de validation
 Une fonction présente dans le code n'est pas considérée comme validée tant que le test correspondant ne passe pas. Une réussite CI ne prouve pas la compatibilité sur tous les téléphones Android. Toute livraison doit inclure le HTML standalone, l'APK Release signé API 29 et le projet source complet; aucun APK Debug ne doit être livré.
+
+### Résultat du contrôle npm audit
+Le contrôle CI du 1er janvier 2027 relève 7 avis : 2 critiques (`cross-spawn`, `tar`), 1 élevé (`@capacitor/cli`) et 4 modérés (`glob`, `minimatch`, `rimraf`, `semver`). La correction de `@capacitor/cli` demande Capacitor 7.6.11 (migration majeure). Les dépendances ne sont donc pas déclarées propres; prévoir une migration distincte avec tests de compatibilité Android et sauvegarde/restauration. Aucun `npm audit fix --force` n'est appliqué dans cette correction vidéo.
