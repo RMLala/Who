@@ -1,0 +1,26 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const html=fs.readFileSync(path.join(root,'www/index.html'),'utf8');
+const native=fs.readFileSync(path.join(root,'android/app/src/main/java/com/worshipflow/app/NativeAudioPlugin.java'),'utf8');
+
+test('Android video surface does not dim or block the lyrics behind it',()=>{
+  assert.match(native,/params\.gravity\s*=\s*Gravity\.TOP\s*\|\s*Gravity\.CENTER_HORIZONTAL/);
+  assert.match(native,/params\.dimAmount\s*=\s*0f/);
+  assert.match(native,/FLAG_NOT_TOUCH_MODAL/);
+  assert.match(native,/videoDialog\.setCancelable\(false\)/);
+});
+
+test('video playback keeps the lyric list and marker toolbar in the stage',()=>{
+  assert.match(html,/class="native-video-placeholder"/);
+  assert.match(html,/class="ly \$\{g\.sync&&g\.sync\.length\?'sy':''\}"/);
+  assert.match(html,/id="sbar" class="sbar"/);
+  assert.match(html,/#stage\.syn \.sc\{padding-bottom:280px\}/);
+});
+
+test('native marker reads the current VideoView timestamp before saving',()=>{
+  assert.match(native,/public void getVideoState\(PluginCall call\)/);
+  assert.match(html,/await NativeAudioAPI\.getVideoState\(\)/);
+});

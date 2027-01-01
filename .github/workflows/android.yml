@@ -1,4 +1,4 @@
-name: WorshipFlow Android 5.9.0
+name: WorshipFlow Android 5.9.1
 
 on:
   push:
@@ -39,6 +39,10 @@ jobs:
         run: |
           npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
           node -e 'const a=require(process.env.RUNNER_TEMP+"/npm-audit.json");for(const [name,v] of Object.entries(a.vulnerabilities||{}))console.log(JSON.stringify({package:name,severity:v.severity,direct:v.isDirect,range:v.range,fixAvailable:v.fixAvailable}))'
+      - name: Fail on production dependency advisories
+        run: npm audit --omit=dev
+      - name: Build standalone HTML from current source
+        run: npm run build:standalone
       - name: Run frontend and AppForge tests
         run: npm test
       - name: Install browser for UI checks
@@ -77,6 +81,8 @@ jobs:
           packages: platform-tools platforms;android-34 build-tools;34.0.0
       - name: Install dependencies
         run: npm ci
+      - name: Build standalone HTML from current source
+        run: npm run build:standalone
       - name: Run frontend and AppForge tests
         run: npm test
       - name: Sync Capacitor Android project
@@ -120,13 +126,20 @@ jobs:
           EXPECTED_CERT_SHA256="19DA9112B320B4E2513A8EE642BE9BCD538A4A51748A3F709B21A84361B4AFE1"
           test "$CERT_SHA256" = "$EXPECTED_CERT_SHA256" || { echo "::error::Release certificate fingerprint mismatch: $CERT_SHA256"; exit 1; }
           echo "Release certificate fingerprint matches the registered AppForge signing key."
-      - name: Upload Release package (API 29 APK + standalone HTML)
+      - name: Package complete source project
+        run: |
+          set -euo pipefail
+          mkdir -p delivery
+          git archive --format=zip --output=delivery/WorshipFlow-5.9.1-source.zip HEAD
+          test -s delivery/WorshipFlow-5.9.1-source.zip
+      - name: Upload Release package (API 29 APK + standalone HTML + source)
         uses: actions/upload-artifact@v4
         with:
-          name: WorshipFlow-5.9.0-delivery-api29
+          name: WorshipFlow-5.9.1-delivery-api29
           path: |
             android/app/build/outputs/apk/api29/release/*.apk
-            dist/WorshipFlow-5.9.0-standalone.html
+            dist/WorshipFlow-5.9.1-standalone.html
+            delivery/WorshipFlow-5.9.1-source.zip
           if-no-files-found: error
           retention-days: 90
       - name: Remove temporary keystore

@@ -294,7 +294,8 @@ public class NativeAudioPlugin extends Plugin {
                 container.addView(videoView, new FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
                 videoDialog.setContentView(container);
-                videoDialog.setCancelable(true);
+                videoDialog.setCancelable(false);
+                videoDialog.setCanceledOnTouchOutside(false);
                 videoDialog.setOnDismissListener(dialog -> {
                     stopVideoProgress();
                     if (videoView != null) {
@@ -311,11 +312,23 @@ public class NativeAudioPlugin extends Plugin {
                 videoDialog.show();
                 Window window = videoDialog.getWindow();
                 if (window != null) {
-                    window.setBackgroundDrawableResource(android.R.color.black);
-                    int width = activity.getResources().getDisplayMetrics().widthPixels;
-                    int height = Math.max((int)(width * 9f / 16f), (int)(220 * activity.getResources().getDisplayMetrics().density));
-                    window.setLayout(width, height);
-                    window.setGravity(Gravity.CENTER);
+                    window.setBackgroundDrawableResource(android.R.color.transparent);
+                    android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+                    float density = metrics.density;
+                    int margin = Math.round(16f * density);
+                    int width = Math.max(1, metrics.widthPixels - (margin * 2));
+                    int maxHeight = Math.round(220f * density);
+                    int minHeight = Math.round(150f * density);
+                    int height = Math.max(minHeight, Math.min(Math.round(width * 9f / 16f), maxHeight));
+                    WindowManager.LayoutParams params = window.getAttributes();
+                    params.width = width;
+                    params.height = height;
+                    params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                    params.y = Math.round(56f * density);
+                    params.dimAmount = 0f;
+                    params.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
+                    window.setAttributes(params);
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
                 }
                 videoController = new MediaController(activity);
                 videoController.setAnchorView(videoView);
@@ -359,6 +372,13 @@ public class NativeAudioPlugin extends Plugin {
                 notifyVideoError(e.getMessage());
                 releaseVideo(true);
             }
+        });
+    }
+
+    @PluginMethod public void getVideoState(PluginCall call) {
+        handler.post(() -> {
+            if (videoView == null) { call.reject("Le lecteur vidéo n’est pas prêt."); return; }
+            call.resolve(videoState());
         });
     }
 
