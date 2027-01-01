@@ -39,3 +39,7 @@ Autre point de précision : les repères natifs étaient alimentés par un évé
 - Vérifier le comportement en mode paysage, petit écran et avec les commandes de synchronisation ouvertes.
 
 Aucun test automatisé ne remplace ces vérifications sur appareil réel. Ne pas déclarer la version finale prête à livrer avant les contrôles CI et le test Android physique.
+
+## Audit sécurité des dépendances npm
+
+Le contrôle `npm audit` exécuté par la CI a relevé 7 avis dans l'arbre de dépendances de développement : 2 critiques (`cross-spawn`, `tar`), 1 élevé (`@capacitor/cli`) et 4 modérés (`glob`, `minimatch`, `rimraf`, `semver`). Le correctif proposé par npm pour `@capacitor/cli` passe à Capacitor 7.6.11, donc implique une migration majeure de la pile Capacitor et Android. Cette migration n'est pas mélangée au correctif vidéo pour éviter de casser l'application sans validation de compatibilité. Ces avis restent ouverts et doivent être traités dans une branche de migration dédiée; la version 5.9.1 ne doit pas être présentée comme exempte de vulnérabilités npm.
